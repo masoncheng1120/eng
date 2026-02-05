@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S1 English: Conditional Sentences Quiz</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .correct-input {
+            border-color: #10b981 !important;
+            background-color: #d1fae5 !important;
+            color: #065f46 !important;
+        }
+        .incorrect-input {
+            border-color: #ef4444 !important;
+            background-color: #fee2e2 !important;
+            color: #991b1b !important;
+        }
+        /* Custom scrollbar for aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- App Container -->
+    <div id="app" class="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden min-h-[500px] flex flex-col relative">
+        <!-- Content injected by JavaScript -->
+    </div>
+
+    <script>
+        // --- Game Data ---
+        // Questions designed for HK Secondary 1 level
+        const questions = [
+            {
+                id: 1,
+                parts: ["If water", "100°C, it", "."],
+                verbs: ["reach", "boil"],
+                answers: [["reaches"], ["boils"]],
+                type: "Zero Conditional",
+                rule: "General Truth: If + Present Simple, ... Present Simple"
+            },
+            {
+                id: 2,
+                parts: ["If it", "tomorrow, I", "at home."],
+                verbs: ["rain", "stay"],
+                answers: [["rains"], ["will stay", "'ll stay"]],
+                type: "First Conditional",
+                rule: "Real Possibility: If + Present Simple, ... Will + Verb"
+            },
+            {
+                id: 3,
+                parts: ["If I", "the lottery, I", "a big house."],
+                verbs: ["win", "buy"],
+                answers: [["won"], ["would buy", "'d buy"]],
+                type: "Second Conditional",
+                rule: "Hypothetical Present: If + Past Simple, ... Would + Verb"
+            },
+            {
+                id: 4,
+                parts: ["If she", "harder, she", "the exam."],
+                verbs: ["study", "pass"],
+                answers: [["had studied", "'d studied"], ["would have passed", "'d have passed"]],
+                type: "Third Conditional",
+                rule: "Hypothetical Past: If + Past Perfect, ... Would Have + V3"
+            },
+            {
+                id: 5,
+                parts: ["If you", "red and blue, you", "purple."],
+                verbs: ["mix", "get"],
+                answers: [["mix"], ["get"]],
+                type: "Zero Conditional",
+                rule: "Fact: If + Present Simple, ... Present Simple"
+            },
+            {
+                id: 6,
+                parts: ["I", "you if I", "time later."],
+                verbs: ["call", "have"],
+                answers: [["will call", "'ll call"], ["have"]],
+                type: "First Conditional",
+                rule: "Future Plan: Will + Verb ... if + Present Simple"
+            },
+            {
+                id: 7,
+                parts: ["If I", "you, I", "that job."],
+                verbs: ["be", "accept"],
+                answers: [["were", "was"], ["would accept", "'d accept"]],
+                type: "Second Conditional",
+                rule: "Advice: If I were you, ... Would + Verb"
+            },
+            {
+                id: 8,
+                parts: ["He", "the bus if he", "up earlier."],
+                verbs: ["not miss", "wake"],
+                answers: [["would not have missed", "wouldn't have missed"], ["had woken", "'d woken"]],
+                type: "Third Conditional",
+                rule: "Regret: Would Have + V3 ... if + Past Perfect"
+            },
+            {
+                id: 9,
+                parts: ["Unless she", "now, she", "late."],
+                verbs: ["leave", "be"],
+                answers: [["leaves"], ["will be", "'ll be"]],
+                type: "First Conditional",
+                rule: "Warning: Present Simple ... Will + Verb (Unless = If not)"
+            },
+            {
+                id: 10,
+                parts: ["If we", "a map, we", "lost."],
+                verbs: ["have", "not get"],
+                answers: [["had"], ["would not get", "wouldn't get"]],
+                type: "Second Conditional",
+                rule: "Imaginary: If + Past Simple, ... Would + Verb"
+            }
+        ];
+
+        // --- State Management ---
+        const state = {
+            screen: 'menu', // menu, quiz, result
+            studentName: '',
+            currentQuestionIndex: 0,
+            score: 0,
+            answers: { 0: '', 1: '' }, // Stores current input for the 2 blanks
+            hintRevealed: false,
+            isChecked: false,
+            isCorrect: false
+        };
+
+        // --- DOM Elements ---
+        const app = document.getElementById('app');
+
+        // --- Core Functions ---
+
+        function init() {
+            render();
+        }
+
+        function resetState() {
+            state.screen = 'menu';
+            state.studentName = '';
+            state.currentQuestionIndex = 0;
+            state.score = 0;
+            state.answers = { 0: '', 1: '' };
+            state.hintRevealed = false;
+            state.isChecked = false;
+            state.isCorrect = false;
+            render();
+        }
+
+        function startGame(name) {
+            if (!name.trim()) return alert("Please enter your name.");
+            state.studentName = name;
+            state.screen = 'quiz';
+            render();
+        }
+
+        function handleInput(index, value) {
+            state.answers[index] = value;
+        }
+
+        function toggleHint() {
+            state.hintRevealed = !state.hintRevealed;
+            render();
+        }
+
+        function checkAnswer() {
+            const currentQ = questions[state.currentQuestionIndex];
+            const input1 = state.answers[0].trim().toLowerCase();
+            const input2 = state.answers[1].trim().toLowerCase();
+
+            // Check against valid answers (arrays allow for contractions like "won't" vs "will not")
+            const isCorrect1 = currentQ.answers[0].includes(input1);
+            const isCorrect2 = currentQ.answers[1].includes(input2);
+
+            state.isChecked = true;
+            state.isCorrect = isCorrect1 && isCorrect2;
+
+            if (state.isCorrect) {
+                state.score++;
+                // Play sound effect (optional/simulated visually)
+            }
+            render();
+        }
+
+        function nextQuestion() {
+            state.currentQuestionIndex++;
+            state.answers = { 0: '', 1: '' };
+            state.hintRevealed = false;
+            state.isChecked = false;
+            state.isCorrect = false;
+
+            if (state.currentQuestionIndex >= questions.length) {
+                state.screen = 'result';
+            }
+            render();
+        }
+
+        // --- Rendering Logic ---
+
+        function render() {
+            app.innerHTML = '';
+
+            if (state.screen === 'menu') {
+                renderMenu();
+            } else if (state.screen === 'quiz') {
+                renderQuiz();
+            } else if (state.screen === 'result') {
+                renderResult();
+            }
+        }
+
+        function renderMenu() {
+            app.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-full p-8 text-center fade-in bg-gradient-to-br from-blue-50 to-indigo-100 flex-grow">
+                    <div class="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mb-6 shadow-lg">
+                        <i class="fas fa-book-open text-3xl text-white"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-800 mb-2">English Conditionals Quiz</h1>
+                    <p class="text-gray-600 mb-8">Test your knowledge of the 4 Conditional Sentences!</p>
+                    
+                    <div class="w-full max-w-sm">
+                        <label class="block text-left text-sm font-semibold text-gray-700 mb-2">Enter your name to start:</label>
+                        <input type="text" id="nameInput" 
+                            class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none mb-4 transition"
+                            placeholder="Student Name"
+                            value="${state.studentName}"
+                        >
+                        <button onclick="startGame(document.getElementById('nameInput').value)" 
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition transform hover:scale-105">
+                            Start Quiz
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Allow Enter key to start
+            document.getElementById('nameInput').addEventListener("keypress", function(event) {
+                if (event.key === "Enter") {
+                    startGame(this.value);
+                }
+            });
+        }
+
+        function renderQuiz() {
+            const q = questions[state.currentQuestionIndex];
+            const progress = ((state.currentQuestionIndex) / questions.length) * 100;
+
+            let inputClass1 = "border-gray-300 focus:ring-blue-500";
+            let inputClass2 = "border-gray-300 focus:ring-blue-500";
+            let feedback = "";
+            let btnAction = `<button onclick="checkAnswer()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow transition">Check Answer</button>`;
+
+            // Logic for checking state to style inputs
+            if (state.isChecked) {
+                const ans1Correct = q.answers[0].includes(state.answers[0].trim().toLowerCase());
+                const ans2Correct = q.answers[1].includes(state.answers[1].trim().toLowerCase());
+
+                inputClass1 = ans1Correct ? "correct-input" : "incorrect-input";
+                inputClass2 = ans2Correct ? "correct-input" : "incorrect-input";
+
+                if (state.isCorrect) {
+                    feedback = `<div class="p-3 bg-green-100 text-green-800 rounded-lg mb-4 flex items-center"><i class="fas fa-check-circle mr-2"></i> Correct! Well done.</div>`;
+                } else {
+                    feedback = `
+                        <div class="p-3 bg-red-100 text-red-800 rounded-lg mb-4 text-left text-sm">
+                            <div class="font-bold flex items-center"><i class="fas fa-times-circle mr-2"></i> Incorrect.</div>
+                            <div class="mt-1">Correct answer: <span class="font-mono bg-white px-1 rounded border">${q.answers[0][0]}</span> ... <span class="font-mono bg-white px-1 rounded border">${q.answers[1][0]}</span></div>
+                        </div>`;
+                }
+
+                btnAction = `<button onclick="nextQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg shadow transition animate-pulse">Next Question <i class="fas fa-arrow-right ml-2"></i></button>`;
+            }
+
+            app.innerHTML = `
+                <!-- Header -->
+                <div class="bg-white p-4 border-b flex justify-between items-center">
+                    <span class="font-bold text-gray-700"><i class="fas fa-user mr-2 text-blue-500"></i>${state.studentName}</span>
+                    <span class="text-sm font-semibold text-gray-500">Question ${state.currentQuestionIndex + 1}/${questions.length}</span>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-200 h-2">
+                    <div class="bg-blue-500 h-2 transition-all duration-500" style="width: ${progress}%"></div>
+                </div>
+
+                <!-- Main Quiz Area -->
+                <div class="flex-grow flex flex-col items-center justify-center p-6 text-center fade-in overflow-y-auto">
+                    
+                    <!-- Hint Section -->
+                    <div class="w-full max-w-lg mb-6 flex justify-end">
+                        <button onclick="toggleHint()" class="text-xs text-amber-600 font-bold hover:text-amber-700 flex items-center bg-amber-50 px-3 py-1 rounded-full border border-amber-200 transition">
+                            <i class="fas fa-lightbulb mr-1"></i> ${state.hintRevealed ? 'Hide Hint' : 'Need a Hint?'}
+                        </button>
+                    </div>
+
+                    ${state.hintRevealed ? `
+                        <div class="mb-6 p-3 bg-amber-50 border-l-4 border-amber-400 text-amber-800 w-full max-w-lg text-left text-sm rounded shadow-sm fade-in">
+                            <p class="font-bold">${q.type}</p>
+                            <p class="text-xs mt-1 text-amber-700">${q.rule}</p>
+                        </div>
+                    ` : ''}
+
+                    <!-- Question Sentence -->
+                    <div class="text-lg md:text-xl text-gray-800 leading-loose w-full max-w-3xl">
+                        
+                        <!-- Part 1 -->
+                        <span>${q.parts[0]}</span>
+                        
+                        <!-- Input 1 -->
+                        <div class="inline-block mx-1">
+                            <input type="text" 
+                                value="${state.answers[0]}"
+                                oninput="handleInput(0, this.value)"
+                                ${state.isChecked ? 'disabled' : ''}
+                                class="text-center font-bold text-blue-700 w-32 md:w-40 border-b-2 ${inputClass1} bg-transparent outline-none focus:border-b-blue-600 transition-colors px-1"
+                                placeholder="?"
+                                autocomplete="off">
+                            <div class="text-xs text-gray-500 mt-1 font-mono">[ ${q.verbs[0]} ]</div>
+                        </div>
+
+                        <!-- Part 2 -->
+                        <span>${q.parts[1]}</span>
+
+                        <!-- Input 2 -->
+                        <div class="inline-block mx-1">
+                            <input type="text" 
+                                value="${state.answers[1]}"
+                                oninput="handleInput(1, this.value)"
+                                ${state.isChecked ? 'disabled' : ''}
+                                class="text-center font-bold text-blue-700 w-32 md:w-40 border-b-2 ${inputClass2} bg-transparent outline-none focus:border-b-blue-600 transition-colors px-1"
+                                placeholder="?"
+                                autocomplete="off">
+                            <div class="text-xs text-gray-500 mt-1 font-mono">[ ${q.verbs[1]} ]</div>
+                        </div>
+
+                        <!-- Part 3 -->
+                        <span>${q.parts[2]}</span>
+
+                    </div>
+
+                    <!-- Feedback Area -->
+                    <div class="w-full max-w-lg mt-8">
+                        ${feedback}
+                    </div>
+
+                    <!-- Action Button -->
+                    <div class="mt-4">
+                        ${btnAction}
+                    </div>
+
+                </div>
+            `;
+        }
+
+        function renderResult() {
+            let message = "";
+            let colorClass = "text-blue-600";
+            let icon = "fa-trophy";
+            
+            // Get current timestamp in a readable format
+            const now = new Date();
+            const timeString = now.toLocaleString('en-US', { 
+                weekday: 'short',
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+
+            if (state.score === 10) {
+                message = "Perfect Score! Excellent work!";
+                colorClass = "text-yellow-500";
+            } else if (state.score >= 7) {
+                message = "Great job! You know your conditionals.";
+                colorClass = "text-green-500";
+            } else if (state.score >= 5) {
+                message = "Good effort. Keep practicing!";
+                colorClass = "text-blue-500";
+            } else {
+                message = "Don't give up! Review the rules and try again.";
+                colorClass = "text-gray-500";
+                icon = "fa-book-reader";
+            }
+
+            app.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-full p-8 text-center fade-in flex-grow">
+                    <div class="mb-6">
+                        <i class="fas ${icon} text-6xl ${colorClass} drop-shadow-md"></i>
+                    </div>
+                    
+                    <h2 class="text-4xl font-bold text-gray-800 mb-1">${state.studentName}</h2>
+                    <p class="text-gray-400 text-sm mb-6 flex items-center justify-center">
+                        <i class="far fa-clock mr-2"></i> ${timeString}
+                    </p>
+
+                    <div class="bg-gray-100 rounded-xl p-8 mb-8 w-full max-w-sm border border-gray-200 shadow-inner">
+                        <div class="text-gray-600 text-lg mb-1 uppercase tracking-wider font-semibold">Final Score</div>
+                        <div class="text-5xl font-black ${colorClass}">${state.score} <span class="text-2xl text-gray-400 font-normal">/ ${questions.length}</span></div>
+                    </div>
+
+                    <p class="text-xl text-gray-700 font-medium mb-10">${message}</p>
+
+                    <button onclick="resetState()" 
+                        class="bg-gray-800 hover:bg-black text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:-translate-y-1">
+                        Try Again <i class="fas fa-redo ml-2"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
